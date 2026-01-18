@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚓ JUEGOS MLP - PARTICIPA</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Share Tech Mono', monospace; background-color: #040810; background-image: radial-gradient(ellipse at center, rgba(0, 50, 80, 0.3) 0%, transparent 70%); color: #00aaff; min-height: 100vh; padding: 20px; display: flex; align-items: center; justify-content: center; }
+    
+    .container { max-width: 500px; width: 100%; }
+    
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h1 { font-family: 'Orbitron', monospace; font-size: 28px; color: #00aaff; text-shadow: 0 0 20px #00aaff; letter-spacing: 4px; margin-bottom: 10px; }
+    .header .subtitle { font-size: 12px; color: #0088cc; letter-spacing: 2px; }
+    
+    .connection { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; font-size: 11px; }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4444; }
+    .conn-dot.connected { background: #00ff88; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    
+    .panel { background: linear-gradient(135deg, rgba(0, 20, 40, 0.95) 0%, rgba(0, 10, 25, 0.98) 100%); border: 2px solid #00aaff; padding: 25px; margin-bottom: 20px; }
+    .panel-title { font-family: 'Orbitron', monospace; font-size: 14px; color: #00aaff; letter-spacing: 2px; text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid rgba(0, 170, 255, 0.3); }
+    
+    .status-box { padding: 20px; text-align: center; border: 2px solid; margin-bottom: 20px; }
+    .status-box.waiting { border-color: #ffaa00; background: rgba(255, 170, 0, 0.1); color: #ffaa00; }
+    .status-box.open { border-color: #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; }
+    .status-box.closed { border-color: #ff4444; background: rgba(255, 68, 68, 0.1); color: #ff4444; }
+    .status-box.active { border-color: #00aaff; background: rgba(0, 170, 255, 0.1); color: #00aaff; }
+    .status-box .status-icon { font-size: 40px; margin-bottom: 10px; }
+    .status-box .status-text { font-family: 'Orbitron', monospace; font-size: 14px; letter-spacing: 2px; }
+    .status-box .status-sub { font-size: 11px; margin-top: 8px; opacity: 0.8; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 11px; color: #0088cc; margin-bottom: 6px; letter-spacing: 1px; }
+    .form-group input, .form-group select { width: 100%; padding: 14px; border: 2px solid #0088cc; background: rgba(0, 0, 0, 0.5); color: #00aaff; font-family: 'Share Tech Mono', monospace; font-size: 16px; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #00aaff; box-shadow: 0 0 15px rgba(0, 170, 255, 0.3); }
+    .form-group input::placeholder { color: #004466; }
+    
+    .btn { width: 100%; padding: 16px; border: 2px solid #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: 2px; transition: all 0.3s; }
+    .btn:hover:not(:disabled) { background: rgba(0, 255, 136, 0.25); box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    
+    .success-box { padding: 30px; text-align: center; border: 2px solid #00ff88; background: rgba(0, 255, 136, 0.1); }
+    .success-box .success-icon { font-size: 50px; margin-bottom: 15px; }
+    .success-box .success-title { font-family: 'Orbitron', monospace; font-size: 18px; color: #00ff88; margin-bottom: 10px; }
+    .success-box .success-details { font-size: 12px; color: #00aaff; }
+    .success-box .your-entry { margin-top: 15px; padding: 15px; border: 1px dashed #00ff88; font-family: 'Orbitron', monospace; font-size: 14px; color: #ffaa00; }
+    
+    .prize-display { text-align: center; padding: 15px; border: 2px dashed #ffaa00; background: rgba(255, 170, 0, 0.05); margin-bottom: 20px; }
+    .prize-display .prize-label { font-size: 10px; color: #aa7700; letter-spacing: 2px; margin-bottom: 5px; }
+    .prize-display .prize-value { font-family: 'Orbitron', monospace; font-size: 24px; color: #ffaa00; text-shadow: 0 0 15px rgba(255, 170, 0, 0.5); }
+    
+    .price-display { text-align: center; padding: 15px; border: 1px solid #ffaa00; background: rgba(255, 170, 0, 0.05); margin-bottom: 20px; }
+    .price-display .crypto-name { font-size: 12px; color: #ffaa00; letter-spacing: 2px; margin-bottom: 5px; }
+    .price-display .crypto-price { font-family: 'Orbitron', monospace; font-size: 28px; color: #ffaa00; }
+    .price-display .price-change { font-size: 12px; margin-top: 5px; }
+    .price-display .price-change.up { color: #00ff88; }
+    .price-display .price-change.down { color: #ff4444; }
+    
+    .game-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .game-tab { padding: 15px 10px; border: 2px solid #0088cc; background: transparent; color: #0088cc; font-family: 'Orbitron', monospace; font-size: 10px; cursor: pointer; text-align: center; transition: all 0.3s; }
+    .game-tab:hover { border-color: #00aaff; color: #00aaff; }
+    .game-tab.active { border-color: #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; }
+    .game-tab .tab-icon { font-size: 24px; display: block; margin-bottom: 5px; }
+    
+    .yt-link { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: linear-gradient(135deg, #1a0000, #330000); border: 2px solid #ff0000; color: #fff; text-decoration: none; font-size: 12px; margin-top: 20px; }
+    .yt-link:hover { background: linear-gradient(135deg, #2a0505, #440000); }
+    
+    .game-panel { display: none; }
+    .game-panel.active { display: block; }
+    
+    .participants-counter { text-align: center; padding: 10px; border: 1px solid rgba(0, 170, 255, 0.3); background: rgba(0, 0, 0, 0.3); margin-bottom: 15px; font-size: 12px; }
+    .participants-counter span { color: #00ff88; font-family: 'Orbitron', monospace; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚓ JUEGOS MLP</h1>
+      <div class="subtitle">PARTICIPA EN VIVO</div>
+    </div>
+    
+    <div class="connection">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connText">Conectando...</span>
+    </div>
+    
+    <div class="game-selector">
+      <button class="game-tab active" onclick="selectGame(1)" id="tab1">
+        <span class="tab-icon">🎯</span>
+        PREDICCIÓN
+      </button>
+      <button class="game-tab" onclick="selectGame(2)" id="tab2">
+        <span class="tab-icon">🚢</span>
+        NAVAL
+      </button>
+      <button class="game-tab" onclick="selectGame(3)" id="tab3">
+        <span class="tab-icon">🏎️</span>
+        CARRERA
+      </button>
+    </div>
+    
+    <!-- GAME 1: Predictions -->
+    <div class="game-panel active" id="game1Panel">
+      <div class="panel">
+        <div class="panel-title">🎯 PREDICCIÓN DE PRECIO</div>
+        
+        <div id="g1StatusContainer">
+          <div class="status-box waiting" id="g1Status">
+            <div class="status-icon">⏳</div>
+            <div class="status-text" id="g1StatusText">ESPERANDO</div>
+            <div class="status-sub" id="g1StatusSub">El Capi aún no abre el registro</div>
+          </div>
+        </div>
+        
+        <div id="g1PrizeContainer" style="display:none">
+          <div class="prize-display">
+            <div class="prize-label">💰 PREMIO</div>
+            <div class="prize-value" id="g1Prize">---</div>
+          </div>
+        </div>
+        
+        <div id="g1PriceContainer" style="display:none">
+          <div class="price-display">
+            <div class="crypto-name" id="g1CryptoName">BTC</div>
+            <div class="crypto-price" id="g1Price">$---</div>
+            <div class="price-change" id="g1Change">---</div>
+          </div>
+        </div>
+        
+        <div id="g1FormContainer" style="display:none">
+          <div class="participants-counter">
+            <span id="g1ParticipantsCount">0</span> participantes registrados
+          </div>
+          
+          <div class="form-group">
+            <label>TU NOMBRE (como en YouTube)</label>
+            <input type="text" id="g1Name" placeholder="Ej: CryptoMaster123">
+          </div>
+          
+          <div class="form-group">
+            <label>TU PREDICCIÓN DE PRECIO ($)</label>
+            <input type="number" id="g1Prediction" placeholder="Ej: 95000" step="any">
+          </div>
+          
+          <button class="btn" id="g1SubmitBtn" onclick="g1Submit()">🚀 REGISTRAR PREDICCIÓN</button>
+        </div>
+        
+        <div id="g1SuccessContainer" style="display:none">
+          <div class="success-box">
+            <div class="success-icon">✅</div>
+            <div class="success-title">¡REGISTRADO!</div>
+            <div class="success-details">Tu predicción ha sido enviada</div>
+            <div class="your-entry">
+              <div id="g1YourName">---</div>
+              <div id="g1YourPrediction">$---</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- GAME 2: Naval Battle -->
+    <div class="game-panel" id="game2Panel">
+      <div class="panel">
+        <div class="panel-title">🚢 BATALLA NAVAL CRIPTO</div>
+        
+        <div id="g2StatusContainer">
+          <div class="status-box waiting" id="g2Status">
+            <div class="status-icon">⏳</div>
+            <div class="status-text" id="g2StatusText">ESPERANDO</div>
+            <div class="status-sub" id="g2StatusSub">El Capi aún no abre el registro</div>
+          </div>
+        </div>
+        
+        <div id="g2PrizeContainer" style="display:none">
+          <div class="prize-display">
+            <div class="prize-label">💰 PREMIO</div>
+            <div class="prize-value" id="g2Prize">---</div>
+          </div>
+        </div>
+        
+        <div id="g2FormContainer" style="display:none">
+          <div class="participants-counter">
+            <span id="g2ParticipantsCount">0</span> / <span id="g2MaxSlots">36</span> espacios
+          </div>
+          
+          <div class="form-group">
+            <label>TU NOMBRE (como en YouTube)</label>
+            <input type="text" id="g2Name" placeholder="Ej: MarineroMLP">
+          </div>
+          
+          <p style="font-size: 11px; color: #0088cc; margin-bottom: 15px; text-align: center;">
+            🎲 Se te asignará una cripto al azar
+          </p>
+          
+          <button class="btn" id="g2SubmitBtn" onclick="g2Submit()">⚓ UNIRME</button>
+        </div>
+        
+        <div id="g2SuccessContainer" style="display:none">
+          <div class="success-box">
+            <div class="success-icon">⚓</div>
+            <div class="success-title">¡A BORDO!</div>
+            <div class="success-details">Ya eres parte de la tripulación</div>
+            <div class="your-entry">
+              <div id="g2YourName">---</div>
+              <div id="g2YourCrypto">Cripto: Pendiente...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- GAME 3: Race -->
+    <div class="game-panel" id="game3Panel">
+      <div class="panel">
+        <div class="panel-title">🏎️ CARRERA DE CRIPTOS</div>
+        
+        <div id="g3StatusContainer">
+          <div class="status-box waiting" id="g3Status">
+            <div class="status-icon">⏳</div>
+            <div class="status-text" id="g3StatusText">ESPERANDO</div>
+            <div class="status-sub" id="g3StatusSub">El Capi aún no abre el registro</div>
+          </div>
+        </div>
+        
+        <div id="g3PrizeContainer" style="display:none">
+          <div class="prize-display">
+            <div class="prize-label">💰 PREMIO</div>
+            <div class="prize-value" id="g3Prize">---</div>
+          </div>
+        </div>
+        
+        <div id="g3FormContainer" style="display:none">
+          <div class="participants-counter">
+            <span id="g3ParticipantsCount">0</span> corredores
+          </div>
+          
+          <div class="form-group">
+            <label>TU NOMBRE (como en YouTube)</label>
+            <input type="text" id="g3Name" placeholder="Ej: VelocidadCripto">
+          </div>
+          
+          <div class="form-group">
+            <label>ELIGE TU CRIPTO</label>
+            <select id="g3Crypto">
+              <option value="BTC">Bitcoin (BTC)</option>
+              <option value="ETH">Ethereum (ETH)</option>
+              <option value="SOL">Solana (SOL)</option>
+              <option value="BNB">BNB</option>
+              <option value="XRP">XRP</option>
+              <option value="DOGE">Dogecoin (DOGE)</option>
+              <option value="ADA">Cardano (ADA)</option>
+              <option value="AVAX">Avalanche (AVAX)</option>
+              <option value="DOT">Polkadot (DOT)</option>
+              <option value="MATIC">Polygon (MATIC)</option>
+            </select>
+          </div>
+          
+          <button class="btn" id="g3SubmitBtn" onclick="g3Submit()">🏁 ENTRAR</button>
+        </div>
+        
+        <div id="g3SuccessContainer" style="display:none">
+          <div class="success-box">
+            <div class="success-icon">🏎️</div>
+            <div class="success-title">¡EN LA PISTA!</div>
+            <div class="success-details">Ya estás en la carrera</div>
+            <div class="your-entry">
+              <div id="g3YourName">---</div>
+              <div id="g3YourCrypto">---</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <a href="https://www.youtube.com/@Aurolo/streams" target="_blank" class="yt-link">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#ff0000">
+        <path d="M23.5 6.2c-.3-1-1-1.8-2-2.1C19.6 3.5 12 3.5 12 3.5s-7.6 0-9.5.5c-1 .3-1.7 1.1-2 2.1C0 8.1 0 12 0 12s0 3.9.5 5.8c.3 1 1 1.8 2 2.1 1.9.5 9.5.5 9.5.5s7.6 0 9.5-.5c1-.3 1.7-1.1 2-2.1.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.5v-7l6.4 3.5-6.4 3.5z"/>
+      </svg>
+      VER DIRECTO EN YOUTUBE
+    </a>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD7hlQvv5xaNuknLeM25vOJiLJm9-613r4",
+      authDomain: "juegos-mlp.firebaseapp.com",
+      databaseURL: "https://juegos-mlp-default-rtdb.firebaseio.com",
+      projectId: "juegos-mlp",
+      storageBucket: "juegos-mlp.firebasestorage.app",
+      messagingSenderId: "1018978819939",
+      appId: "1:1018978819939:web:630763fdd828d3c0f27d56"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    db.ref('.info/connected').on('value', (snap) => {
+      const connected = snap.val();
+      document.getElementById('connDot').classList.toggle('connected', connected);
+      document.getElementById('connText').textContent = connected ? 'Conectado en vivo' : 'Reconectando...';
+    });
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const gameParam = urlParams.get('game');
+    if (gameParam) selectGame(parseInt(gameParam));
+    
+    let myRegistrations = JSON.parse(localStorage.getItem('mlpRegistrations') || '{}');
+    
+    function selectGame(num) {
+      document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab' + num).classList.add('active');
+      document.getElementById('game' + num + 'Panel').classList.add('active');
+    }
+    
+    // ========== GAME 1 ==========
+    let g1State = {};
+    
+    db.ref('games/game1/state').on('value', (snap) => {
+      g1State = snap.val() || { status: 'waiting' };
+      g1UpdateUI();
+    });
+    
+    db.ref('games/game1/participants').on('value', (snap) => {
+      const data = snap.val() || {};
+      document.getElementById('g1ParticipantsCount').textContent = Object.keys(data).length;
+      if (myRegistrations.game1) {
+        const found = Object.values(data).find(p => p.visitorId === myRegistrations.game1);
+        if (found) g1ShowSuccess(found.name, found.prediction);
+      }
+    });
+    
+    function g1UpdateUI() {
+      const status = g1State.status || 'waiting';
+      const statusBox = document.getElementById('g1Status');
+      const statusText = document.getElementById('g1StatusText');
+      const statusSub = document.getElementById('g1StatusSub');
+      
+      document.getElementById('g1FormContainer').style.display = 'none';
+      document.getElementById('g1PrizeContainer').style.display = 'none';
+      document.getElementById('g1PriceContainer').style.display = 'none';
+      document.getElementById('g1StatusContainer').style.display = 'block';
+      document.getElementById('g1SuccessContainer').style.display = 'none';
+      
+      if (myRegistrations.game1 && status !== 'waiting') {
+        document.getElementById('g1StatusContainer').style.display = 'none';
+        document.getElementById('g1SuccessContainer').style.display = 'block';
+        return;
+      }
+      
+      if (status === 'waiting') {
+        statusBox.className = 'status-box waiting';
+        statusText.textContent = 'ESPERANDO';
+        statusSub.textContent = 'El Capi aún no abre el registro';
+      } else if (status === 'registration') {
+        document.getElementById('g1StatusContainer').style.display = 'none';
+        document.getElementById('g1FormContainer').style.display = 'block';
+        if (g1State.prize) {
+          document.getElementById('g1Prize').textContent = g1State.prize;
+          document.getElementById('g1PrizeContainer').style.display = 'block';
+        }
+        document.getElementById('g1CryptoName').textContent = g1State.crypto || 'BTC';
+        document.getElementById('g1PriceContainer').style.display = 'block';
+        g1FetchPrice();
+      } else if (status === 'closed') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = 'REGISTRO CERRADO';
+        statusSub.textContent = 'El juego comenzará pronto';
+      } else if (status === 'active') {
+        statusBox.className = 'status-box active';
+        statusText.textContent = '🔴 EN VIVO';
+        statusSub.textContent = 'Juego en progreso';
+        document.getElementById('g1CryptoName').textContent = g1State.crypto || 'BTC';
+        document.getElementById('g1Price').textContent = '$' + (g1State.currentPrice || 0).toLocaleString();
+        document.getElementById('g1PriceContainer').style.display = 'block';
+      } else if (status === 'ended') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = '🏆 FINALIZADO';
+        statusSub.textContent = g1State.winner ? `Ganador: ${g1State.winner}` : '';
+      }
+    }
+    
+    async function g1FetchPrice() {
+      try {
+        const crypto = g1State.crypto || 'BTC';
+        const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${crypto}USDT`);
+        const d = await r.json();
+        document.getElementById('g1Price').textContent = '$' + parseFloat(d.price).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      } catch(e) {}
+    }
+    
+    function g1Submit() {
+      const name = document.getElementById('g1Name').value.trim();
+      const prediction = parseFloat(document.getElementById('g1Prediction').value);
+      if (!name) return alert('Ingresa tu nombre');
+      if (!prediction || prediction <= 0) return alert('Ingresa una predicción válida');
+      
+      const visitorId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      db.ref('games/game1/participants').push().set({ name, prediction, visitorId, timestamp: Date.now() });
+      myRegistrations.game1 = visitorId;
+      localStorage.setItem('mlpRegistrations', JSON.stringify(myRegistrations));
+      g1ShowSuccess(name, prediction);
+    }
+    
+    function g1ShowSuccess(name, prediction) {
+      document.getElementById('g1FormContainer').style.display = 'none';
+      document.getElementById('g1StatusContainer').style.display = 'none';
+      document.getElementById('g1SuccessContainer').style.display = 'block';
+      document.getElementById('g1YourName').textContent = name;
+      document.getElementById('g1YourPrediction').textContent = '$' + prediction.toLocaleString();
+    }
+    
+    // ========== GAME 2 ==========
+    let g2State = {};
+    
+    db.ref('games/game2/state').on('value', (snap) => {
+      g2State = snap.val() || { status: 'waiting', maxPlayers: 36 };
+      g2UpdateUI();
+    });
+    
+    db.ref('games/game2/participants').on('value', (snap) => {
+      const data = snap.val() || {};
+      document.getElementById('g2ParticipantsCount').textContent = Object.keys(data).length;
+      if (myRegistrations.game2) {
+        const found = Object.values(data).find(p => p.visitorId === myRegistrations.game2);
+        if (found) g2ShowSuccess(found.name, found.crypto);
+      }
+    });
+    
+    function g2UpdateUI() {
+      const status = g2State.status || 'waiting';
+      const statusBox = document.getElementById('g2Status');
+      const statusText = document.getElementById('g2StatusText');
+      const statusSub = document.getElementById('g2StatusSub');
+      
+      document.getElementById('g2MaxSlots').textContent = g2State.maxPlayers || 36;
+      document.getElementById('g2FormContainer').style.display = 'none';
+      document.getElementById('g2PrizeContainer').style.display = 'none';
+      document.getElementById('g2StatusContainer').style.display = 'block';
+      document.getElementById('g2SuccessContainer').style.display = 'none';
+      
+      if (myRegistrations.game2 && status !== 'waiting') {
+        document.getElementById('g2StatusContainer').style.display = 'none';
+        document.getElementById('g2SuccessContainer').style.display = 'block';
+        return;
+      }
+      
+      if (status === 'waiting') {
+        statusBox.className = 'status-box waiting';
+        statusText.textContent = 'ESPERANDO';
+        statusSub.textContent = 'El Capi aún no abre el registro';
+      } else if (status === 'registration') {
+        document.getElementById('g2StatusContainer').style.display = 'none';
+        document.getElementById('g2FormContainer').style.display = 'block';
+        if (g2State.prize) {
+          document.getElementById('g2Prize').textContent = g2State.prize;
+          document.getElementById('g2PrizeContainer').style.display = 'block';
+        }
+      } else if (status === 'closed') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = 'REGISTRO CERRADO';
+        statusSub.textContent = 'La batalla comenzará pronto';
+      } else if (status === 'active') {
+        statusBox.className = 'status-box active';
+        statusText.textContent = '⚔️ BATALLA EN CURSO';
+        statusSub.textContent = 'Mira el directo';
+      } else if (status === 'ended') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = '🏆 FINALIZADO';
+        statusSub.textContent = '';
+      }
+    }
+    
+    function g2Submit() {
+      const name = document.getElementById('g2Name').value.trim();
+      if (!name) return alert('Ingresa tu nombre');
+      
+      const visitorId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      db.ref('games/game2/participants').push().set({ name, visitorId, crypto: null, timestamp: Date.now() });
+      myRegistrations.game2 = visitorId;
+      localStorage.setItem('mlpRegistrations', JSON.stringify(myRegistrations));
+      g2ShowSuccess(name, null);
+    }
+    
+    function g2ShowSuccess(name, crypto) {
+      document.getElementById('g2FormContainer').style.display = 'none';
+      document.getElementById('g2StatusContainer').style.display = 'none';
+      document.getElementById('g2SuccessContainer').style.display = 'block';
+      document.getElementById('g2YourName').textContent = name;
+      document.getElementById('g2YourCrypto').textContent = crypto ? `Tu cripto: ${crypto}` : 'Cripto: Pendiente...';
+    }
+    
+    // ========== GAME 3 ==========
+    let g3State = {};
+    
+    db.ref('games/game3/state').on('value', (snap) => {
+      g3State = snap.val() || { status: 'waiting' };
+      g3UpdateUI();
+    });
+    
+    db.ref('games/game3/participants').on('value', (snap) => {
+      const data = snap.val() || {};
+      document.getElementById('g3ParticipantsCount').textContent = Object.keys(data).length;
+      if (myRegistrations.game3) {
+        const found = Object.values(data).find(p => p.visitorId === myRegistrations.game3);
+        if (found) g3ShowSuccess(found.name, found.crypto);
+      }
+    });
+    
+    function g3UpdateUI() {
+      const status = g3State.status || 'waiting';
+      const statusBox = document.getElementById('g3Status');
+      const statusText = document.getElementById('g3StatusText');
+      const statusSub = document.getElementById('g3StatusSub');
+      
+      document.getElementById('g3FormContainer').style.display = 'none';
+      document.getElementById('g3PrizeContainer').style.display = 'none';
+      document.getElementById('g3StatusContainer').style.display = 'block';
+      document.getElementById('g3SuccessContainer').style.display = 'none';
+      
+      if (myRegistrations.game3 && status !== 'waiting') {
+        document.getElementById('g3StatusContainer').style.display = 'none';
+        document.getElementById('g3SuccessContainer').style.display = 'block';
+        return;
+      }
+      
+      if (status === 'waiting') {
+        statusBox.className = 'status-box waiting';
+        statusText.textContent = 'ESPERANDO';
+        statusSub.textContent = 'El Capi aún no abre el registro';
+      } else if (status === 'registration') {
+        document.getElementById('g3StatusContainer').style.display = 'none';
+        document.getElementById('g3FormContainer').style.display = 'block';
+        if (g3State.prize) {
+          document.getElementById('g3Prize').textContent = g3State.prize;
+          document.getElementById('g3PrizeContainer').style.display = 'block';
+        }
+      } else if (status === 'closed') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = 'REGISTRO CERRADO';
+        statusSub.textContent = 'La carrera comenzará pronto';
+      } else if (status === 'active') {
+        statusBox.className = 'status-box active';
+        statusText.textContent = '🏁 CARRERA EN VIVO';
+        statusSub.textContent = 'Mira el directo';
+      } else if (status === 'ended') {
+        statusBox.className = 'status-box closed';
+        statusText.textContent = '🏆 FINALIZADO';
+        statusSub.textContent = '';
+      }
+    }
+    
+    function g3Submit() {
+      const name = document.getElementById('g3Name').value.trim();
+      const crypto = document.getElementById('g3Crypto').value;
+      if (!name) return alert('Ingresa tu nombre');
+      
+      const visitorId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      db.ref('games/game3/participants').push().set({ name, crypto, visitorId, timestamp: Date.now() });
+      myRegistrations.game3 = visitorId;
+      localStorage.setItem('mlpRegistrations', JSON.stringify(myRegistrations));
+      g3ShowSuccess(name, crypto);
+    }
+    
+    function g3ShowSuccess(name, crypto) {
+      document.getElementById('g3FormContainer').style.display = 'none';
+      document.getElementById('g3StatusContainer').style.display = 'none';
+      document.getElementById('g3SuccessContainer').style.display = 'block';
+      document.getElementById('g3YourName').textContent = name;
+      document.getElementById('g3YourCrypto').textContent = crypto;
+    }
+    
+    g1FetchPrice();
+  </script>
+</body>
+</html>
